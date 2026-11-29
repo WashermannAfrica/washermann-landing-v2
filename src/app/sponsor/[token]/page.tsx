@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SponsorForm from "@/components/SponsorForm";
+import PaymentConfirming from "@/components/sponsor/PaymentConfirming";
 import {
   getFundingView,
   isLogisticsFlow,
@@ -14,7 +15,10 @@ import {
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-type Params = { params: Promise<{ token: string }> };
+type Params = {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const SERVICE_LABEL: Record<FundingFlow, string> = {
   wash_fold: "Wash & Fold",
@@ -61,8 +65,9 @@ function presentation(view: FundingView) {
   };
 }
 
-export default async function SponsorPage({ params }: Params) {
+export default async function SponsorPage({ params, searchParams }: Params) {
   const { token } = await params;
+  const query = await searchParams;
   const view = await getFundingView(token);
   if (!view) notFound();
 
@@ -70,6 +75,11 @@ export default async function SponsorPage({ params }: Params) {
   const scheduledAt = formatDateTime(view.scheduledPickupAt);
   const expiresOn = formatDate(view.expiresAt);
   const closed = view.status !== "active";
+  // Paystack returns the payer here with ?reference/?trxref once checkout ends.
+  // If settlement (webhook-driven) hasn't landed yet the link still reads
+  // "active" — show a confirming state rather than the pay form so they don't
+  // pay twice while we wait those few seconds.
+  const returningFromPaystack = Boolean(query.reference || query.trxref);
   const closedCopy: Record<string, { title: string; body: string }> = {
     paid: {
       title: "Already taken care of 🎉",
@@ -150,6 +160,8 @@ export default async function SponsorPage({ params }: Params) {
                       "This payment link can no longer be paid."}
                   </p>
                 </div>
+              ) : returningFromPaystack ? (
+                <PaymentConfirming />
               ) : (
                 <>
                   <SponsorForm token={view.token} amountNaira={view.amountNaira} />
