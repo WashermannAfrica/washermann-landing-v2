@@ -9,9 +9,9 @@ import { hasGuestSession } from "@/lib/server/guest-session";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Book a pickup",
+  title: "Logistics",
   description:
-    "Book a laundry pickup or delivery with Washermann — no account needed. Confirm your number and we handle the rest.",
+    "Manage your laundry logistics with Washermann — book a pickup or delivery, no account needed. Confirm your number and we handle the rest.",
 };
 
 export default async function BookPage() {
@@ -24,7 +24,7 @@ export default async function BookPage() {
       <div className="bg-wm-green pb-16 pt-28 text-center">
         <p className="font-body text-sm uppercase tracking-widest text-wm-mint">Logistics</p>
         <h1 className="mt-2 font-display text-3xl text-white sm:text-4xl">
-          Move laundry, no account needed
+          Let&apos;s help you manage your laundry logistics
         </h1>
       </div>
 
