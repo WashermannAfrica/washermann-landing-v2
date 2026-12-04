@@ -7,6 +7,7 @@ export const SITE = {
   linkedin: "https://www.linkedin.com/company/washermann-africa/",
   facebook: "https://www.facebook.com/profile.php?id=61590357915442",
   whatsappNumber: "+2349049507121",
+  address: "Prayer Estate, Festac Town, Lagos, Nigeria",
 };
 
 // Vendor portal (a separate app). Set NEXT_PUBLIC_PORTAL_URL per environment

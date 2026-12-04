@@ -1,4 +1,5 @@
 import { SITE, whatsappLink } from "@/lib/site";
+import { MapPin, MessageCircle, ArrowUpRight } from "lucide-react";
 
 const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] = [
   {
@@ -57,20 +58,71 @@ export default function Footer() {
             <p className="mt-4 font-body text-sm text-wm-mint">Your week/ends, minus laundry.</p>
           </div>
 
-          <div className="md:justify-self-end">
-            <a href={whatsappLink("Hi Washermann!")} target="_blank" rel="noopener noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/whatsapp-qr.png" alt="Chat with Washermann on WhatsApp" className="mb-5 h-20 w-20 rounded-lg bg-white p-1" />
-            </a>
-            <h3 className="font-display text-3xl leading-[1.05] tracking-tight text-white md:text-4xl">
-              <span className="block">Shall we connect</span>
-              <span className="block">on WhatsApp?</span>
-            </h3>
-            <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-white/70">
-              We prefer real conversations. Scan the QR code or tap to chat with us directly — we
-              reply fast.
-            </p>
-          </div>
+          
+<div className="w-full space-y-7 md:max-w-[36rem] md:justify-self-end">
+
+  {/* Location */}
+  <div className="space-y-3">
+    <p className="font-body text-xs font-semibold uppercase tracking-[0.16em] text-wm-mint">
+      Location
+    </p>
+
+    <div className="flex items-start gap-2">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-wm-mint" />
+      <p className="font-body text-sm leading-relaxed text-white/75">
+        Prayer Estate, Festac Town, Lagos, Nigeria
+      </p>
+    </div>
+  </div>
+
+  <div className="h-px bg-white/15" />
+
+  {/* WhatsApp */}
+  <div className="space-y-4">
+    <p className="font-body text-xs font-semibold uppercase tracking-[0.16em] text-wm-mint">
+      Get in touch
+    </p>
+
+    <h4 className="font-display text-2xl tracking-tight text-white md:text-3xl">
+      Let's talk laundry.
+    </h4>
+
+    <div className="flex items-center gap-5">
+      <div className="flex-1">
+        <p className="max-w-xs font-body text-sm leading-relaxed text-white/70">
+          Have a question or need help getting started?
+          We're just a WhatsApp message away.
+        </p>
+
+        <a
+          href={whatsappLink("Hi Washermann!")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex items-center gap-2 font-body text-sm font-semibold text-wm-mint transition-colors hover:text-white"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Chat with us
+          <ArrowUpRight className="h-4 w-4" />
+        </a>
+      </div>
+
+      <a
+        href={whatsappLink("Hi Washermann!")}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Washermann on WhatsApp"
+        className="shrink-0 rounded-xl bg-white p-1.5 transition-transform hover:scale-105"
+      >
+        <img
+          src="/whatsapp-qr.png"
+          alt="Scan to chat with Washermann"
+          className="h-20 w-20 rounded-lg"
+        />
+      </a>
+    </div>
+  </div>
+</div>
+
         </div>
 
         {/* Divider */}
