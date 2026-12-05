@@ -24,6 +24,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     heading: "Connect",
     links: [
       { label: "WhatsApp", href: whatsappLink("Hi Washermann!") },
+      { label: SITE.phone, href: `tel:${SITE.whatsappNumber}` },
       { label: SITE.email, href: `mailto:${SITE.email}` },
       { label: "Instagram", href: SITE.instagram },
       { label: "X / Twitter", href: SITE.twitter },
@@ -56,6 +57,21 @@ export default function Footer() {
               full company controls and financial transparency.
             </p>
             <p className="mt-4 font-body text-sm text-wm-mint">Your week/ends, minus laundry.</p>
+
+            <address className="mt-6 not-italic font-body text-sm leading-relaxed text-white/70">
+              <p className="font-semibold text-white">Washermann</p>
+              <p>{SITE.address}</p>
+              <p className="mt-2">
+                <a href={`tel:${SITE.whatsappNumber}`} className="transition-colors hover:text-wm-mint">
+                  {SITE.phone}
+                </a>
+              </p>
+              <p>
+                <a href={`mailto:${SITE.email}`} className="transition-colors hover:text-wm-mint">
+                  {SITE.email}
+                </a>
+              </p>
+            </address>
           </div>
 
           
