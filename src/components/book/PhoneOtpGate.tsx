@@ -241,10 +241,12 @@ export default function PhoneOtpGate({
           <button type="submit" disabled={busy || !phoneValid || !consent} className={primaryBtn}>
             {busy ? (
               <span className="inline-flex items-center gap-2">
-                <Loader2 size={16} className="animate-spin" /> Sending code…
+                {/* <Loader2 size={16} className="animate-spin" /> Sending code… */}
+                <Loader2 size={16} className="animate-spin" /> Submitting...
               </span>
             ) : (
-              "Send code"
+              // "Send code"
+              "Continue"
             )}
           </button>
         </form>
