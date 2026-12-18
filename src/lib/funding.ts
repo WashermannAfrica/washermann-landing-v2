@@ -42,3 +42,34 @@ export async function getFundingView(token: string): Promise<FundingView | null>
     return null;
   }
 }
+
+export interface FundingVerifyResult {
+  reference: string;
+  paymentStatus: string;
+  linkStatus: FundingStatus;
+  orderRef: string | null;
+}
+
+/**
+ * Actively confirm a funding payment via the backend (which re-checks Paystack
+ * and settles if needed). This is the fallback for a delayed or missed webhook:
+ * settlement runs through the same single-winner gate as the webhook, so calling
+ * it is idempotent and never double-charges. Returns null on any failure so the
+ * caller can fall back to the webhook-driven refresh.
+ */
+export async function verifyFunding(
+  token: string,
+  reference: string,
+): Promise<FundingVerifyResult | null> {
+  try {
+    const res = await fetch(
+      `${API_BASE}/funding/${encodeURIComponent(token)}/verify/${encodeURIComponent(reference)}`,
+      { cache: "no-store", headers: { "Content-Type": "application/json" } },
+    );
+    if (!res.ok) return null;
+    const json = await res.json().catch(() => null);
+    return json?.data ?? null;
+  } catch {
+    return null;
+  }
+}

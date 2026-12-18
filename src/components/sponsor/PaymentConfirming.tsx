@@ -37,7 +37,7 @@ export default function PaymentConfirming() {
       </div>
       <h2 className="font-display text-xl text-wm-green">Confirming your payment…</h2>
       <p className="mt-2 font-body text-sm text-wm-green/70">
-        Thanks! We&apos;re just confirming it with the bank — this usually takes a
+        Thanks! We&apos;re just confirming it with the bank. This usually takes a
         few seconds. You don&apos;t need to pay again.
       </p>
       {waited && (
