@@ -6,6 +6,7 @@ import SponsorForm from "@/components/SponsorForm";
 import PaymentConfirming from "@/components/sponsor/PaymentConfirming";
 import {
   getFundingView,
+  verifyFunding,
   isLogisticsFlow,
   type FundingFlow,
   type FundingView,
@@ -27,6 +28,11 @@ const SERVICE_LABEL: Record<FundingFlow, string> = {
   logistics_collect: "Laundry pickup",
   logistics_delivery: "Laundry delivery",
 };
+
+/** Narrow a Next.js search param (string | string[] | undefined) to a single value. */
+function firstParam(v: string | string[] | undefined): string | undefined {
+  return Array.isArray(v) ? v[0] : v;
+}
 
 function formatDateTime(iso: string | null): string | null {
   if (!iso) return null;
@@ -68,18 +74,28 @@ function presentation(view: FundingView) {
 export default async function SponsorPage({ params, searchParams }: Params) {
   const { token } = await params;
   const query = await searchParams;
-  const view = await getFundingView(token);
+  let view = await getFundingView(token);
   if (!view) notFound();
+
+  // Paystack returns the payer here with ?reference/?trxref once checkout ends.
+  const paystackRef = firstParam(query.reference) ?? firstParam(query.trxref);
+  const returningFromPaystack = Boolean(paystackRef);
+
+  // Actively confirm with the backend rather than waiting on the webhook alone.
+  // A delayed, missed, or signature-rejected webhook would otherwise leave the
+  // payer stuck on "confirming" forever; this fallback settles on the spot and
+  // is idempotent (same single-winner gate as the webhook).
+  if (returningFromPaystack && paystackRef && view.status === "active") {
+    const verified = await verifyFunding(token, paystackRef);
+    if (verified && verified.linkStatus !== "active") {
+      view = (await getFundingView(token)) ?? view;
+    }
+  }
 
   const p = presentation(view);
   const scheduledAt = formatDateTime(view.scheduledPickupAt);
   const expiresOn = formatDate(view.expiresAt);
   const closed = view.status !== "active";
-  // Paystack returns the payer here with ?reference/?trxref once checkout ends.
-  // If settlement (webhook-driven) hasn't landed yet the link still reads
-  // "active" — show a confirming state rather than the pay form so they don't
-  // pay twice while we wait those few seconds.
-  const returningFromPaystack = Boolean(query.reference || query.trxref);
   const closedCopy: Record<string, { title: string; body: string }> = {
     paid: {
       title: "Already taken care of 🎉",
