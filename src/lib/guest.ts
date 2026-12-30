@@ -124,6 +124,38 @@ export async function createGuestBooking(input: GuestBookingInput): Promise<Crea
   return post<CreatedLeg>("/api/logistics/guest", input);
 }
 
+// ─── Customer-framed booking (collect / send / round trip) ─────────────────────
+// The person booking is the customer, not a shop. The washerman is typed in
+// (off-platform) and the customer gives their own address.
+
+export type CustomerService = "collect" | "send" | "round_trip";
+
+export const CUSTOMER_SERVICE_LABEL: Record<CustomerService, string> = {
+  collect: "Collect from a washerman",
+  send: "Send to a washerman",
+  round_trip: "Round trip",
+};
+
+export interface CustomerBookingInput {
+  service: CustomerService;
+  /** Always false here: web guests type the washerman in rather than pick a platform vendor. */
+  onPlatform: false;
+  vendorName: string;
+  vendorPhone: string;
+  vendorAddress: string;
+  vendorLatitude: number;
+  vendorLongitude: number;
+  customerAddress: string;
+  customerLatitude: number;
+  customerLongitude: number;
+  scheduledPickupAt?: string;
+  note?: string;
+}
+
+export async function createCustomerBooking(input: CustomerBookingInput): Promise<CreatedLeg> {
+  return post<CreatedLeg>("/api/logistics/customer-book", input);
+}
+
 const URL_KEYS = ["authorizationUrl", "checkoutUrl", "paymentUrl", "url", "shareUrl", "link"];
 
 function extractUrl(obj: Record<string, unknown> | null | undefined): string | null {
